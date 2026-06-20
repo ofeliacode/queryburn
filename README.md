@@ -1,6 +1,6 @@
 # QueryBurn
 
-Telegram alerts for expensive ClickHouse queries.
+Telegram alerts for expensive queries in ClickHouse.
 
 QueryBurn is a lightweight read-only agent that scans `system.query_log`, detects queries that burn memory, scan too much data, or slow down dashboards, and sends actionable alerts to Telegram.
 
@@ -28,11 +28,11 @@ Want to test QueryBurn on a real local ClickHouse server? See the [local ClickHo
 
 ## Why
 
-ClickHouse makes it easy to scan huge amounts of data quickly. That also makes it easy for a dashboard, BI user, or batch job to burn cluster resources without anyone noticing.
+ClickHouse systems often make it easy to scan huge amounts of data quickly. That also makes it easy for a dashboard, BI user, or batch job to burn cluster resources without anyone noticing.
 
 QueryBurn answers one question:
 
-> Which queries are burning my ClickHouse cluster right now?
+> Which queries are burning my cluster right now?
 
 ## Quick start
 
