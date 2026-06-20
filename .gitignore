@@ -1,0 +1,6 @@
+.queryburn/
+/queryburn
+/queryburn.exe
+dist/
+*.log
+.env
