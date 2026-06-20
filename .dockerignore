@@ -1,0 +1,10 @@
+.git
+.github
+.queryburn
+docs
+dist
+queryburn
+queryburn.exe
+*.log
+.env
+go1.*.zip

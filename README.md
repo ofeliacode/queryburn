@@ -38,20 +38,28 @@ QueryBurn answers one question:
 
 ```bash
 docker run --rm \
-  -e CLICKHOUSE_DSN="http://user:pass@host:8123/default" \
-  ghcr.io/ofeliacode/queryburn:latest scan
+  ghcr.io/ofeliacode/queryburn:latest \
+  mock-alert --mock-file examples/mock-query.json --telegram=false
+```
+
+Scan a ClickHouse server:
+
+```bash
+docker run --rm \
+  ghcr.io/ofeliacode/queryburn:latest \
+  scan --clickhouse-dsn "http://user:pass@host:8123/default"
 ```
 
 Enable Telegram alerts:
 
 ```bash
-docker run -d \
-  --name queryburn \
-  -e CLICKHOUSE_DSN="http://user:pass@host:8123/default" \
-  -e TELEGRAM_ENABLED=true \
-  -e TELEGRAM_BOT_TOKEN="123456:token" \
-  -e TELEGRAM_CHAT_ID="-1001234567890" \
-  ghcr.io/ofeliacode/queryburn:latest watch
+docker run --rm \
+  ghcr.io/ofeliacode/queryburn:latest \
+  scan \
+  --clickhouse-dsn "http://user:pass@host:8123/default" \
+  --telegram \
+  --telegram-bot-token "123456:token" \
+  --telegram-chat-id "-1001234567890"
 ```
 
 ## Read-only ClickHouse user
