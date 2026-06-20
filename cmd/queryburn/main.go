@@ -189,6 +189,7 @@ func scanOnce(ctx context.Context, cfg config.Config) error {
 	}
 
 	sender := alerts.NewTelegram(cfg.TelegramBotToken, cfg.TelegramChatID)
+	sent := 0
 	for _, finding := range findings {
 		if st.SeenRecently(finding.DedupeKey(), cfg.DedupeTTL) {
 			continue
@@ -197,6 +198,13 @@ func scanOnce(ctx context.Context, cfg config.Config) error {
 			return err
 		}
 		st.Mark(finding.DedupeKey(), time.Now())
+		sent++
+	}
+
+	if sent == 0 {
+		fmt.Println("No Telegram alerts sent; all findings were already sent recently.")
+	} else {
+		fmt.Printf("Telegram alerts sent: %d\n", sent)
 	}
 
 	return st.Save(cfg.StatePath)
