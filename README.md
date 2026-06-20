@@ -24,6 +24,8 @@ go run ./cmd/queryburn mock-alert \
 
 Need a bot token or chat ID? See the [Telegram setup guide](docs/telegram.md).
 
+Want to test QueryBurn on a real local ClickHouse server? See the [local ClickHouse demo](docs/local-clickhouse-demo.md).
+
 ## Why
 
 ClickHouse makes it easy to scan huge amounts of data quickly. That also makes it easy for a dashboard, BI user, or batch job to burn cluster resources without anyone noticing.
