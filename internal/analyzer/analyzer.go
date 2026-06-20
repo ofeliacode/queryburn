@@ -13,17 +13,35 @@ type Finding struct {
 	Severity string
 }
 
+type Options struct {
+	MinDurationMS  int64
+	MinReadBytes   int64
+	MinMemoryBytes int64
+}
+
+func DefaultOptions() Options {
+	return Options{
+		MinDurationMS:  30_000,
+		MinReadBytes:   500_000_000_000,
+		MinMemoryBytes: 10_000_000_000,
+	}
+}
+
 func Analyze(rows []clickhouse.QueryLogRow) []Finding {
+	return AnalyzeWithOptions(rows, DefaultOptions())
+}
+
+func AnalyzeWithOptions(rows []clickhouse.QueryLogRow, opts Options) []Finding {
 	findings := make([]Finding, 0, len(rows))
 	for _, row := range rows {
-		reasons := reasons(row)
+		reasons := reasons(row, opts)
 		if len(reasons) == 0 {
 			continue
 		}
 		findings = append(findings, Finding{
 			Row:      row,
 			Reasons:  reasons,
-			Severity: severity(row),
+			Severity: severity(row, opts),
 		})
 	}
 	return findings
@@ -36,25 +54,25 @@ func (f Finding) DedupeKey() string {
 	return "query:" + f.Row.QueryID
 }
 
-func reasons(row clickhouse.QueryLogRow) []string {
+func reasons(row clickhouse.QueryLogRow, opts Options) []string {
 	var out []string
-	if row.ReadBytes >= 500_000_000_000 && row.ResultRows < 10_000 {
+	if row.ReadBytes >= opts.MinReadBytes && row.ResultRows < 10_000 {
 		out = append(out, "huge scan for a small result")
 	}
-	if row.ReadBytes >= 500_000_000_000 {
-		out = append(out, "read more than 500 GB")
+	if row.ReadBytes >= opts.MinReadBytes {
+		out = append(out, fmt.Sprintf("read more than %s", formatBytes(opts.MinReadBytes)))
 	}
-	if row.MemoryUsage >= 10_000_000_000 {
-		out = append(out, "used more than 10 GB memory")
+	if row.MemoryUsage >= opts.MinMemoryBytes {
+		out = append(out, fmt.Sprintf("used more than %s memory", formatBytes(opts.MinMemoryBytes)))
 	}
-	if row.QueryDurationMS >= 30_000 {
-		out = append(out, "ran longer than 30 seconds")
+	if row.QueryDurationMS >= opts.MinDurationMS {
+		out = append(out, fmt.Sprintf("ran longer than %s", formatDurationMS(opts.MinDurationMS)))
 	}
 	return out
 }
 
-func severity(row clickhouse.QueryLogRow) string {
-	if row.ReadBytes >= 2_000_000_000_000 || row.MemoryUsage >= 50_000_000_000 || row.QueryDurationMS >= 120_000 {
+func severity(row clickhouse.QueryLogRow, opts Options) string {
+	if row.ReadBytes >= opts.MinReadBytes*4 || row.MemoryUsage >= opts.MinMemoryBytes*4 || row.QueryDurationMS >= opts.MinDurationMS*4 {
 		return "critical"
 	}
 	return "warning"

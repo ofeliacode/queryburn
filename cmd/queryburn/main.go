@@ -106,7 +106,7 @@ func runMockAlert(args []string) {
 		log.Fatal(err)
 	}
 
-	findings := analyzer.Analyze([]clickhouse.QueryLogRow{row})
+	findings := analyzer.AnalyzeWithOptions([]clickhouse.QueryLogRow{row}, analyzer.DefaultOptions())
 	if len(findings) == 0 {
 		log.Fatal("mock query did not cross any alert threshold")
 	}
@@ -167,7 +167,11 @@ func scanOnce(ctx context.Context, cfg config.Config) error {
 		return err
 	}
 
-	findings := analyzer.Analyze(queries)
+	findings := analyzer.AnalyzeWithOptions(queries, analyzer.Options{
+		MinDurationMS:  cfg.MinDurationMS,
+		MinReadBytes:   cfg.MinReadBytes,
+		MinMemoryBytes: cfg.MinMemoryBytes,
+	})
 	if len(findings) == 0 {
 		fmt.Printf("No expensive queries found in the last %s.\n", cfg.ScanWindow)
 		return nil
