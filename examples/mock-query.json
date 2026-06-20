@@ -1,0 +1,15 @@
+{
+  "event_time": "2026-06-20 20:45:00",
+  "query_id": "mock-query-001",
+  "user": "metabase",
+  "client_name": "Metabase",
+  "query_kind": "Select",
+  "query_duration_ms": 42150,
+  "read_rows": 3200000000,
+  "read_bytes": 840000000000,
+  "result_rows": 134,
+  "result_bytes": 18432,
+  "memory_usage": 18000000000,
+  "normalized_query_hash": "16483106798345192742",
+  "query": "SELECT user_id, count() FROM events WHERE event_name = 'checkout_started' GROUP BY user_id ORDER BY count() DESC LIMIT 100"
+}

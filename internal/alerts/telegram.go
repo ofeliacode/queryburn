@@ -59,24 +59,24 @@ func (t *Telegram) Send(ctx context.Context, text string) error {
 
 func FormatTelegram(f analyzer.Finding) string {
 	row := f.Row
-	return fmt.Sprintf(`QueryBurn Alert
+	return fmt.Sprintf(`🔥 QueryBurn Alert
 
-Expensive ClickHouse query detected
+🚨 Expensive ClickHouse query detected
 
 Severity: %s
-User: %s
-Duration: %s
-Read: %s
-Memory: %s
-Result rows: %d
+👤 User: %s
+⏱ Duration: %s
+📖 Read: %s
+🧠 Memory: %s
+📦 Result rows: %d
 
-Why it matters:
+💸 Why it matters:
 %s
 
-Fingerprint:
+🔎 Fingerprint:
 %s
 
-Query:
+🧾 Query:
 %s`,
 		f.Severity,
 		valueOr(row.User, "unknown"),

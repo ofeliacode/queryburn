@@ -6,6 +6,24 @@ QueryBurn is a lightweight read-only agent that scans `system.query_log`, detect
 
 QueryBurn is independent software and is not affiliated with or endorsed by ClickHouse, Inc.
 
+## Demo
+
+Get a Telegram alert when a dashboard or service runs a wasteful query:
+
+![QueryBurn Telegram alert demo](docs/telegram-alert-demo.jpg)
+
+Try the same alert locally without a ClickHouse server:
+
+```bash
+go run ./cmd/queryburn mock-alert \
+  --mock-file examples/mock-query.json \
+  --telegram \
+  --telegram-bot-token "123456:token" \
+  --telegram-chat-id "123456789"
+```
+
+Need a bot token or chat ID? See the [Telegram setup guide](docs/telegram.md).
+
 ## Why
 
 ClickHouse makes it easy to scan huge amounts of data quickly. That also makes it easy for a dashboard, BI user, or batch job to burn cluster resources without anyone noticing.
@@ -101,6 +119,26 @@ queryburn scan \
   --clickhouse-dsn "http://user:pass@localhost:8123/default" \
   --window 30m \
   --min-read-bytes 100000000000
+```
+
+## Preview a Telegram alert without ClickHouse
+
+Use the mock file to see how QueryBurn alerts look in Telegram:
+
+```bash
+go run ./cmd/queryburn mock-alert \
+  --mock-file examples/mock-query.json \
+  --telegram \
+  --telegram-bot-token "123456:token" \
+  --telegram-chat-id "-1001234567890"
+```
+
+To only print the message locally:
+
+```bash
+go run ./cmd/queryburn mock-alert \
+  --mock-file examples/mock-query.json \
+  --telegram=false
 ```
 
 ## Development

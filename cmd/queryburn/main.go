@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"log"
@@ -30,6 +31,8 @@ func main() {
 		runScan(os.Args[2:])
 	case "watch":
 		runWatch(os.Args[2:])
+	case "mock-alert":
+		runMockAlert(os.Args[2:])
 	default:
 		usage()
 		os.Exit(2)
@@ -67,6 +70,61 @@ func runWatch(args []string) {
 		case <-ticker.C:
 		}
 	}
+}
+
+func runMockAlert(args []string) {
+	cfg := config.FromEnv()
+	fs := flag.NewFlagSet("mock-alert", flag.ExitOnError)
+	mockFile := ""
+
+	fs.StringVar(&mockFile, "mock-file", mockFile, "path to a mock QueryLogRow JSON file")
+	fs.StringVar(&cfg.TelegramBotToken, "telegram-bot-token", cfg.TelegramBotToken, "Telegram bot token")
+	fs.StringVar(&cfg.TelegramChatID, "telegram-chat-id", cfg.TelegramChatID, "Telegram chat or channel id")
+	fs.DurationVar(&cfg.QueryTimeout, "timeout", cfg.QueryTimeout, "Telegram request timeout")
+	fs.BoolVar(&cfg.TelegramEnabled, "telegram", true, "send Telegram alert")
+	_ = fs.Parse(args)
+
+	if mockFile == "" {
+		log.Fatal("--mock-file is required")
+	}
+	if cfg.TelegramEnabled {
+		if cfg.TelegramBotToken == "" {
+			log.Fatal("TELEGRAM_BOT_TOKEN is required")
+		}
+		if cfg.TelegramChatID == "" {
+			log.Fatal("TELEGRAM_CHAT_ID is required")
+		}
+	}
+
+	data, err := os.ReadFile(mockFile)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	var row clickhouse.QueryLogRow
+	if err := json.Unmarshal(data, &row); err != nil {
+		log.Fatal(err)
+	}
+
+	findings := analyzer.Analyze([]clickhouse.QueryLogRow{row})
+	if len(findings) == 0 {
+		log.Fatal("mock query did not cross any alert threshold")
+	}
+
+	message := alerts.FormatTelegram(findings[0])
+	fmt.Println(message)
+
+	if !cfg.TelegramEnabled {
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), cfg.QueryTimeout)
+	defer cancel()
+
+	if err := alerts.NewTelegram(cfg.TelegramBotToken, cfg.TelegramChatID).Send(ctx, message); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("\nTelegram alert sent.")
 }
 
 func parseConfig(command string, args []string) config.Config {
@@ -144,12 +202,16 @@ func usage() {
 	fmt.Println(`QueryBurn - Telegram alerts for expensive ClickHouse queries.
 
 Usage:
-  queryburn scan  [flags]
-  queryburn watch [flags]
+  queryburn scan       [flags]
+  queryburn watch      [flags]
+  queryburn mock-alert [flags]
 
 Required:
   CLICKHOUSE_DSN or --clickhouse-dsn
 
 Telegram:
-  TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID, plus --telegram or TELEGRAM_ENABLED=true`)
+  TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID, plus --telegram or TELEGRAM_ENABLED=true
+
+Mock alert:
+  queryburn mock-alert --mock-file examples/mock-query.json --telegram`)
 }
